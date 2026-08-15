@@ -1,5 +1,5 @@
 /**
- * DHARA - Agentic Legal RAG Frontend Application
+ * LegalRAG - Agentic Legal RAG Frontend Application
  */
 
 // Global State
@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initEntityControls();
   initSamplePrompts();
   checkSystemHealth();
-  
+
   // Periodically check health
   setInterval(checkSystemHealth, 20000);
 });
@@ -57,7 +57,7 @@ function showToast(message, type = 'info') {
 
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  
+
   const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : 'ℹ';
   toast.innerHTML = `<span><strong>${icon}</strong></span> <span>${message}</span>`;
 
@@ -82,7 +82,7 @@ function initTabs() {
 
 function switchTab(tabId) {
   state.activeTab = tabId;
-  
+
   document.querySelectorAll('.nav-tab-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === tabId);
   });
@@ -392,7 +392,7 @@ function initSummarizerControls() {
         const data = await response.json();
         const summaryOutput = document.getElementById('summary-output-prose');
         const summaryCard = document.getElementById('summary-output-card');
-        
+
         if (summaryOutput) {
           summaryOutput.innerHTML = window.marked ? marked.parse(data.summary) : `<p>${data.summary.replace(/\n/g, '<br>')}</p>`;
         }

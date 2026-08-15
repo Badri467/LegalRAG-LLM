@@ -8,12 +8,12 @@ import os
 import time
 import traceback
 
-# Import DharaLogger
-from logger import DharaLogger
+# Import LegalRAGLogger
+from logger import LegalRAGLogger
 
-# Initialize dharalogger for merge operations
-dharalogger = DharaLogger("merge_json", log_file="merge_json.log")
-logger = dharalogger.get_logger()
+# Initialize legalraglogger for merge operations
+legalraglogger = LegalRAGLogger("merge_json", log_file="merge_json.log")
+logger = legalraglogger.get_logger()
 
 def merge_case(rrl_data, ner_data, cleaned_data):
     """Merge RRL, NER, and cleaned text data for a single case"""

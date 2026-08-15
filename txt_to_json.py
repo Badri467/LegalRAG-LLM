@@ -7,7 +7,7 @@ import os
 import json
 import time
 import traceback
-from logger import DharaLogger
+from logger import LegalRAGLogger
 
 class LegalDocumentIngestor:
     '''
@@ -18,9 +18,9 @@ class LegalDocumentIngestor:
         self.input_dir = input_dir
         self.output_dir = output_dir
         
-        # Initialize dharalogger for document ingestion
-        self.dharalogger = DharaLogger("legal_document_ingestor", log_file="txt_to_json.log")
-        self.logger = self.dharalogger.get_logger()
+        # Initialize legalraglogger for document ingestion
+        self.legalraglogger = LegalRAGLogger("legal_document_ingestor", log_file="txt_to_json.log")
+        self.logger = self.legalraglogger.get_logger()
         
         self.logger.info("=" * 60)
         self.logger.info("LEGAL DOCUMENT INGESTOR INITIALIZED")

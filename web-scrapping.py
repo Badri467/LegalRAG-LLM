@@ -13,11 +13,11 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, WebDriverException
-from logger import DharaLogger
+from logger import LegalRAGLogger
 
-# Initialize dharalogger for web scraping
-dharalogger = DharaLogger("web_scraper", log_file="web_scrapping.log")
-logger = dharalogger.get_logger()
+# Initialize legalraglogger for web scraping
+legalraglogger = LegalRAGLogger("web_scraper", log_file="web_scrapping.log")
+logger = legalraglogger.get_logger()
 
 def setup_driver():
     """Setup Chrome driver with options"""

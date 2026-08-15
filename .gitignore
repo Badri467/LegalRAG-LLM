@@ -17,7 +17,4 @@ rrl/
 logs/
 *.log
 scripts/indexing_checkpoint.json
-data/raw/
-ner/ner_json_files/
-
 
