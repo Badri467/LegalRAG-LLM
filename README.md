@@ -475,20 +475,3 @@ locust -f tests/load/locustfile.py --host=http://localhost:8000
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 👨‍💻 Author
-
-**Badri**
-- GitHub: [@Badri467](https://github.com/Badri467)
-
-## 🙏 Acknowledgments
-
-- Legal BERT model contributors
-- OpenNayi team for NER capabilities
-- Pinecone for vector database infrastructure
-- LangChain and LangGraph communities
-- AWS for cloud infrastructure support
-
-<div align="center">
-  <strong>Built with ❤️ for the legal technology community</strong>
-</div>
