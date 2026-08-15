@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LegalRAG — Agentic Legal RAG Intelligence</title>
+  <meta name="description" content="State-of-the-art Agentic Legal RAG system powered by LangGraph, Gemini 2.5 Flash, Hybrid Pinecone Retrieval, and Legal Entity Recognition.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Marked.js for fast Markdown Parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <!-- Ambient Lighting Effects -->
+  <div class="app-bg-glow">
+    <div class="glow-orb-1"></div>
+    <div class="glow-orb-2"></div>
+    <div class="glow-orb-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Navigation Header -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-logo">§</div>
+        <div class="brand-text">
+          <h1>LegalRAG <span style="font-weight: 400; font-size: 0.85em; opacity: 0.7;">Intelligence</span></h1>
+          <div class="brand-tagline">Agentic Legal Research & Hybrid Retrieval</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="status-pill" class="status-pill">
+          <span class="status-pulse"></span>
+          <span id="status-text">Checking System...</span>
+        </div>
+        <a href="/docs" target="_blank" class="btn-header" title="Open Swagger OpenAPI Documentation">
+          <span>⚡ API Docs</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Degraded Configuration Alert Banner -->
+    <div id="alert-banner" class="alert-banner hidden">
+      <div class="alert-banner-content">
+        <span class="alert-banner-icon">⚠️</span>
+        <span id="alert-banner-msg">PINECONE_API_KEY or GOOGLE_API_KEY is not configured in .env. Please configure keys to run live agent queries.</span>
+      </div>
+      <button class="alert-banner-btn" onclick="switchTab('diagnostics')">Setup Guide</button>
+    </div>
+
+    <!-- Main Container -->
+    <main class="app-container">
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs-wrapper" aria-label="Main Navigation">
+        <div class="nav-tabs">
+          <button class="nav-tab-btn active" data-tab="research">
+            <span>🔬</span>
+            <span>Legal Research</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="summarizer">
+            <span>📄</span>
+            <span>Case Summarizer</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="entities">
+            <span>🏷️</span>
+            <span>Entity Extractor</span>
+          </button>
+          <button class="nav-tab-btn" data-tab="diagnostics">
+            <span>📊</span>
+            <span>System Health</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- ==========================================
+           TAB 1: LEGAL RESEARCH (AGENTIC RAG)
+           ========================================== -->
+      <section id="view-research" class="tab-view active">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">⚖️</span>
+              <span>Agentic Legal Research Assistant</span>
+            </h2>
+            <div class="complexity-selector">
+              <button type="button" class="complexity-option active" data-complexity="advanced">Deep Multi-Hop</button>
+              <button type="button" class="complexity-option" data-complexity="standard">Standard</button>
+            </div>
+          </div>
+
+          <form id="research-form">
+            <div class="search-box-wrapper">
+              <textarea 
+                id="research-input" 
+                class="search-textarea" 
+                placeholder="Enter your legal research question (e.g. 'What are the essential requirements for contract formation under the Indian Contract Act and key judicial exceptions?')..."
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="controls-bar">
+              <div class="quick-prompts-wrapper">
+                <div class="quick-prompts-label">Suggested Research Queries:</div>
+                <div id="research-sample-chips" class="prompt-chips"></div>
+              </div>
+              <button type="submit" id="research-submit-btn" class="btn-primary">
+                <span>Launch Legal Research</span>
+                <span>→</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Multi-Step Workflow Stepper -->
+          <div id="reasoning-stepper" class="reasoning-stepper">
+            <div class="stepper-header">
+              <div class="stepper-title">
+                <span>⚙️</span>
+                <span>LangGraph Multi-Step Workflow Execution</span>
+              </div>
+            </div>
+            <div class="steps-list">
+              <div id="step-query" class="step-node">
+                <div class="step-icon">1</div>
+                <div>
+                  <div class="step-info-title">Query Analysis</div>
+                  <div class="step-info-desc">Intent & scope parsing</div>
+                </div>
+              </div>
+              <div id="step-ner" class="step-node">
+                <div class="step-icon">2</div>
+                <div>
+                  <div class="step-info-title">Entity Extraction</div>
+                  <div class="step-info-desc">Statutes & provisions</div>
+                </div>
+              </div>
+              <div id="step-retrieval" class="step-node">
+                <div class="step-icon">3</div>
+                <div>
+                  <div class="step-info-title">Hybrid Retrieval</div>
+                  <div class="step-info-desc">Dense + Sparse + Reranking</div>
+                </div>
+              </div>
+              <div id="step-synthesis" class="step-node">
+                <div class="step-icon">4</div>
+                <div>
+                  <div class="step-info-title">Legal Synthesis</div>
+                  <div class="step-info-desc">Multi-hop case reasoning</div>
+                </div>
+              </div>
+              <div id="step-quality" class="step-node">
+                <div class="step-icon">5</div>
+                <div>
+                  <div class="step-info-title">Quality Verification</div>
+                  <div class="step-info-desc">Confidence evaluation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Research Results Container -->
+          <div id="research-results" class="results-section">
+            <!-- Metrics Summary Cards -->
+            <div class="metrics-row">
+              <div class="metric-card">
+                <div class="metric-label">Confidence Score</div>
+                <div class="metric-value-wrapper">
+                  <span id="metric-confidence-val" class="metric-value">95%</span>
+                  <span id="metric-confidence-badge" class="metric-badge badge-success">High Confidence</span>
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Agent Iterations</div>
+                <div class="metric-value-wrapper">
+                  <span id="metric-iterations-val" class="metric-value">1</span>
+                  <span class="metric-badge badge-info">LangGraph Loops</span>
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-label">Execution Latency</div>
+                <div class="metric-value-wrapper">
+                  <span id="metric-time-val" class="metric-value">0.84s</span>
+                  <span class="metric-badge badge-purple">Hybrid Search</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legal Analysis Document Viewer -->
+            <div class="legal-document-viewer">
+              <div class="doc-toolbar">
+                <div class="doc-title">
+                  <span>📜</span>
+                  <span>Synthesized Legal Memorandum & Analysis</span>
+                </div>
+                <div class="doc-actions">
+                  <button id="btn-copy-analysis" class="btn-action" title="Copy text to clipboard">
+                    <span>📋 Copy</span>
+                  </button>
+                  <button id="btn-print-analysis" class="btn-action" title="Print or save as PDF">
+                    <span>🖨️ Print / PDF</span>
+                  </button>
+                </div>
+              </div>
+              <div id="analysis-prose" class="doc-prose"></div>
+
+              <!-- Collapsible Reasoning Trace -->
+              <div class="reasoning-trace-accordion">
+                <button type="button" id="accordion-reasoning-toggle" class="accordion-toggle">
+                  <span>🔍 View Full Agent Reasoning Chain</span>
+                  <span>▼</span>
+                </button>
+                <div id="accordion-reasoning-body" class="accordion-body">
+                  <div id="reasoning-trace-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 2: DOCUMENT & CASE SUMMARIZER
+           ========================================== -->
+      <section id="view-summarizer" class="tab-view">
+        <div class="summarizer-grid">
+          <!-- Input Card -->
+          <div class="glass-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="card-title-icon">📥</span>
+                <span>Case Document Input</span>
+              </h2>
+              <button id="load-sample-case-btn" type="button" class="btn-action">
+                <span>📂 Load Sample Judgment</span>
+              </button>
+            </div>
+
+            <form id="summarizer-form">
+              <div class="focus-pills-label" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase;">
+                Select Focus Perspective:
+              </div>
+              <div class="focus-pills">
+                <button type="button" class="focus-pill active" data-focus="general">General Overview</button>
+                <button type="button" class="focus-pill" data-focus="legal_arguments">Legal Arguments</button>
+                <button type="button" class="focus-pill" data-focus="court_ruling">Court Ruling & Order</button>
+                <button type="button" class="focus-pill" data-focus="statutory_provisions">Statutes & Provisions</button>
+                <button type="button" class="focus-pill" data-focus="precedents">Precedents & Citations</button>
+              </div>
+
+              <div class="search-box-wrapper">
+                <textarea 
+                  id="summarizer-input" 
+                  class="search-textarea" 
+                  style="min-height: 280px;" 
+                  placeholder="Paste legal judgment text, arbitration awards, or case proceedings here..."
+                ></textarea>
+              </div>
+
+              <button type="submit" id="summarizer-submit-btn" class="btn-primary" style="width: 100%;">
+                <span>Generate Summary</span>
+                <span>→</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Output Card -->
+          <div id="summary-output-card" class="glass-card">
+            <div class="card-header">
+              <h2 class="card-title">
+                <span class="card-title-icon">📑</span>
+                <span>Structured Summary</span>
+              </h2>
+              <button id="btn-copy-summary" type="button" class="btn-action">
+                <span>📋 Copy</span>
+              </button>
+            </div>
+            <div id="summary-output-prose" class="doc-prose" style="min-height: 280px; max-height: 480px; overflow-y: auto;">
+              <p style="color: var(--text-muted); font-style: italic;">Select a focus area and generate summary to see the executive legal brief here.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 3: LEGAL ENTITY EXTRACTOR (NER)
+           ========================================== -->
+      <section id="view-entities" class="tab-view">
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">🏷️</span>
+              <span>Legal Named Entity Recognition (OpenNayi NER)</span>
+            </h2>
+          </div>
+
+          <form id="entity-form">
+            <div class="search-box-wrapper">
+              <textarea 
+                id="entity-input" 
+                class="search-textarea" 
+                placeholder="Enter query or paste case excerpt to detect legal entities (Courts, Statutes, Sections, Case Precedents)..."
+                rows="3"
+              >Section 29A Arbitration and Conciliation Act extension of arbitrator mandate before Allahabad High Court</textarea>
+            </div>
+            <button type="submit" id="entity-submit-btn" class="btn-primary">
+              <span>Extract Entities</span>
+              <span>→</span>
+            </button>
+          </form>
+
+          <div id="entities-cloud-grid" class="entities-cloud-grid" style="display: none;">
+            <div class="entity-category-card">
+              <div class="entity-category-header">🏛️ Courts & Benches</div>
+              <div id="entity-tags-courts" class="entity-tags-list"></div>
+            </div>
+            <div class="entity-category-card">
+              <div class="entity-category-header">⚖️ Statutes & Acts</div>
+              <div id="entity-tags-statutes" class="entity-tags-list"></div>
+            </div>
+            <div class="entity-category-card">
+              <div class="entity-category-header">📜 Sections & Provisions</div>
+              <div id="entity-tags-provisions" class="entity-tags-list"></div>
+            </div>
+            <div class="entity-category-card">
+              <div class="entity-category-header">📚 Case Precedents</div>
+              <div id="entity-tags-precedents" class="entity-tags-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB 4: SYSTEM HEALTH & DIAGNOSTICS
+           ========================================== -->
+      <section id="view-diagnostics" class="tab-view">
+        <div class="diagnostics-grid">
+          <div class="diag-card">
+            <div>
+              <div class="diag-header">
+                <div class="diag-title">🤖 LangGraph Agent</div>
+                <span id="diag-agent-pill" class="diag-status-badge badge-purple">Checking...</span>
+              </div>
+              <div class="diag-body">
+                Multi-agent legal workflow with dynamic query analysis, entity recognition, and multi-stage reranking.
+              </div>
+            </div>
+          </div>
+
+          <div class="diag-card">
+            <div>
+              <div class="diag-header">
+                <div class="diag-title">🌲 Pinecone Vector DB</div>
+                <span id="diag-pinecone-pill" class="diag-status-badge badge-purple">Checking...</span>
+              </div>
+              <div class="diag-body">
+                Vector indexes: <code>legal-cases-pincone-sparse-2048</code> (Sparse) & <code>legal-cases-gemini-3072</code> (Dense).
+              </div>
+            </div>
+          </div>
+
+          <div class="diag-card">
+            <div>
+              <div class="diag-header">
+                <div class="diag-title">✨ Google Gemini LLM</div>
+                <span id="diag-gemini-pill" class="diag-status-badge badge-purple">Checking...</span>
+              </div>
+              <div class="diag-body">
+                Model: <code>gemini-2.5-flash</code> coordinates workflow decisions and synthesizes final legal arguments.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Setup Instructions Card -->
+        <div class="glass-card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">🛠️</span>
+              <span>Environment Setup & API Key Configuration</span>
+            </h2>
+          </div>
+          <div class="doc-prose">
+            <p>To enable full legal AI research capabilities, open your project's <code>.env</code> file and configure your API keys:</p>
+            <pre style="background: var(--bg-input); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); color: #38bdf8; font-family: var(--font-mono); font-size: 0.9rem; overflow-x: auto;">
+PINECONE_API_KEY=your_actual_pinecone_key_here
+GOOGLE_API_KEY=your_actual_gemini_api_key_here
+LOG_LEVEL=INFO</pre>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+              After saving your <code>.env</code> file, uvicorn will automatically reload and the system status pill in the top header will turn green.
+            </p>
+          </div>
+        </div>
+
+        <!-- Raw Diagnostics JSON Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="card-title-icon">🔍</span>
+              <span>Live Health Diagnostic Inspection</span>
+            </h2>
+            <button type="button" class="btn-action" onclick="fetchDiagnostics()">🔄 Refresh</button>
+          </div>
+          <pre id="diag-details-text" style="background: var(--bg-input); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); color: #cbd5e1; font-family: var(--font-mono); font-size: 0.85rem; overflow-x: auto;">Loading diagnostics...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Application Script -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

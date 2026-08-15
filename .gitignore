@@ -1,0 +1,23 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+inlegalbert-rrl/
+
+# Virtual environments
+.venv
+.env
+.envsecrets/
+
+# Project ignores
+rrl/
+logs/
+*.log
+scripts/indexing_checkpoint.json
+data/raw/
+ner/ner_json_files/
+
+
